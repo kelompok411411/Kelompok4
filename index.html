@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PiketKu - Sistem Laporan Piket Kelas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10b981', // Emerald 500
+                        secondary: '#f43f5e', // Rose 500
+                        accent: '#f0fdf4', // Emerald 50
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .input-focus:focus {
+            ring: 2px;
+            ring-color: #10b981;
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <!-- LOGO SEKOLAH -->
+                <div class="bg-white p-1 rounded-lg shadow-sm border border-slate-100">
+                    <img src="https://arafx.vercel.app/logo.png" alt="Logo Sekolah" class="h-10 w-10 object-contain">
+                </div>
+                <div class="h-8 w-px bg-slate-200 mx-1"></div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-none">PiketKu</h1>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mt-1">Sistem Kebersihan Kelas</p>
+                </div>
+            </div>
+            <button id="btn-logout" class="hidden group flex items-center gap-2 text-slate-500 hover:text-secondary transition-all font-medium text-sm" onclick="navigateTo('login')">
+                <span>Keluar</span>
+                <i class="ph ph-sign-out text-lg group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto w-full px-6 py-10">
+        
+        <!-- VIEW: LOGIN (Selection) -->
+        <section id="view-login" class="fade-in flex flex-col items-center justify-center min-h-[60vh]">
+            <div class="text-center mb-12">
+                <!-- LOGO SEKOLAH BESAR -->
+                <div class="mb-6 flex justify-center">
+                    <div class="bg-white p-4 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-50">
+                        <img src="https://arafx.vercel.app/logo.png" alt="Logo Sekolah" class="h-24 w-24 object-contain">
+                    </div>
+                </div>
+                <span class="inline-block px-4 py-1.5 bg-primary/10 text-primary text-xs font-bold rounded-full mb-4">SELAMAT DATANG</span>
+                <!-- PERUBAHAN JUDUL DI SINI -->
+                <h2 class="text-4xl font-extrabold text-slate-900 mb-3">Silakan Pilih Akses Masuk</h2>
+                <p class="text-slate-500 max-w-md mx-auto">Silakan pilih akses masuk untuk melanjutkan pelaporan atau pemantauan kebersihan kelas.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-3xl">
+                <button onclick="navigateTo('siswa')" class="group relative bg-white border border-slate-200 hover:border-primary rounded-2xl p-8 transition-all hover:shadow-2xl hover:shadow-primary/10 text-left overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity text-slate-900">
+                        <i class="ph ph-student text-9xl"></i>
+                    </div>
+                    <div class="bg-primary/10 w-14 h-14 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-student text-3xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Siswa Piket</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Kirim laporan harian, unggah bukti foto, dan jaga kebersihan kelas.</p>
+                </button>
+
+                <button onclick="navigateTo('guru')" class="group relative bg-white border border-slate-200 hover:border-secondary rounded-2xl p-8 transition-all hover:shadow-2xl hover:shadow-secondary/10 text-left overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity text-slate-900">
+                        <i class="ph ph-chalkboard-teacher text-9xl"></i>
+                    </div>
+                    <div class="bg-secondary/10 w-14 h-14 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i class="ph ph-chalkboard-teacher text-3xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Dashboard Guru</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Pantau aktivitas piket, verifikasi foto, dan rekapitulasi mingguan.</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW: SISWA (Form) -->
+        <section id="view-siswa" class="fade-in hidden max-w-2xl mx-auto">
+            <div class="mb-8 flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Buat Laporan Baru</h2>
+                    <p class="text-sm text-slate-500">Lengkapi formulir di bawah ini dengan jujur.</p>
+                </div>
+                <div class="text-right">
+                    <p id="current-date" class="text-xs font-bold text-slate-400 uppercase tracking-tighter"></p>
+                </div>
+            </div>
+
+            <form id="form-piket" class="space-y-6 bg-white p-8 rounded-3xl shadow-sm border border-slate-100" onsubmit="submitLaporan(event)">
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-slate-700 ml-1">Nama Lengkap Siswa</label>
+                    <input type="text" id="input-nama" required 
+                           class="w-full px-5 py-3.5 rounded-xl border border-slate-200 focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all placeholder:text-slate-300" 
+                           placeholder="Misal: Ahmad Zulkarnain">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-slate-700 ml-1">Bukti Foto Kebersihan</label>
+                    <div class="relative group">
+                        <div id="drop-zone" class="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center hover:border-primary hover:bg-primary/5 transition-all cursor-pointer bg-slate-50/50" 
+                             onclick="document.getElementById('input-foto').click()">
+                            <div id="foto-placeholder" class="space-y-3">
+                                <div class="bg-white w-12 h-12 rounded-full shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                                    <i class="ph ph-cloud-arrow-up text-2xl text-primary"></i>
+                                </div>
+                                <p class="text-sm font-medium text-slate-600">Ketuk untuk pilih foto</p>
+                                <p class="text-xs text-slate-400">Pastikan area kelas terlihat jelas</p>
+                            </div>
+                            <img id="foto-preview" class="hidden w-full h-64 object-cover rounded-xl shadow-lg border-4 border-white">
+                        </div>
+                        <button type="button" id="btn-change-photo" class="hidden absolute top-4 right-4 bg-white/90 backdrop-blur p-2 rounded-full shadow-md text-secondary hover:scale-110 transition-transform" onclick="event.stopPropagation(); document.getElementById('input-foto').click()">
+                            <i class="ph-bold ph-trash"></i>
+                        </button>
+                    </div>
+                    <input type="file" id="input-foto" accept="image/*" required onchange="previewFoto(event)" class="hidden">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-semibold text-slate-700 ml-1">Keterangan Tambahan (Opsional)</label>
+                    <textarea id="input-keterangan" rows="3" 
+                              class="w-full px-5 py-3.5 rounded-xl border border-slate-200 focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all placeholder:text-slate-300" 
+                              placeholder="Misal: Lantai sudah dipel dan tempat sampah dikosongkan..."></textarea>
+                </div>
+
+                <button type="submit" id="btn-submit" 
+                        class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl hover:bg-primary transition-all flex justify-center items-center gap-3 shadow-xl shadow-slate-200 active:scale-95">
+                    <i class="ph-bold ph-paper-plane-tilt"></i> 
+                    <span>Kirim Laporan Sekarang</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- VIEW: SUCCESS -->
+        <section id="view-success" class="fade-in hidden flex flex-col items-center justify-center min-h-[60vh]">
+            <div class="bg-white p-12 rounded-[2.5rem] shadow-2xl shadow-slate-200 text-center border border-slate-50 max-w-md w-full">
+                <div class="relative w-24 h-24 mx-auto mb-8">
+                    <div class="absolute inset-0 bg-primary/20 rounded-full animate-ping"></div>
+                    <div class="relative bg-primary w-24 h-24 rounded-full flex items-center justify-center shadow-lg shadow-primary/30">
+                        <i class="ph-bold ph-check text-5xl text-white"></i>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-900 mb-3">Berhasil Terkirim!</h2>
+                <p class="text-slate-500 mb-10 leading-relaxed">Terima kasih telah berkontribusi menjaga kebersihan kelas. Laporanmu sudah masuk ke sistem.</p>
+                <button onclick="navigateTo('login')" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all shadow-lg">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW: GURU (Dashboard) -->
+        <section id="view-guru" class="fade-in hidden">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-slate-900">Monitor Kebersihan</h2>
+                    <p class="text-slate-500">Rekapitulasi laporan piket siswa terbaru.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="renderTable()" class="bg-white border border-slate-200 p-2.5 rounded-xl hover:bg-slate-50 text-slate-600 transition-all">
+                        <i class="ph-bold ph-arrows-clockwise text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-slate-50/50 text-slate-400 uppercase text-[10px] font-bold tracking-widest border-b border-slate-100">
+                                <th class="p-6">Informasi Siswa</th>
+                                <th class="p-6">Detail Laporan</th>
+                                <th class="p-6">Waktu Masuk</th>
+                                <th class="p-6 text-center">Bukti</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="divide-y divide-slate-50">
+                            <!-- Data Row -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-state" class="p-20 text-center">
+                    <div class="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                        <i class="ph ph-folder-open text-3xl text-slate-300"></i>
+                    </div>
+                    <p class="text-slate-400 font-medium">Belum ada data laporan yang diterima.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-10 border-t border-slate-100 mt-10">
+        <div class="max-w-5xl mx-auto px-6 text-center flex flex-col items-center gap-4">
+            <img src="https://arafx.vercel.app/logo.png" alt="Logo Sekolah" class="h-8 opacity-50 grayscale hover:grayscale-0 transition-all">
+            <p class="text-slate-400 text-sm font-medium italic">"Kebersihan adalah sebagian dari iman."</p>
+        </div>
+    </footer>
+
+    <script>
+        let base64ImageString = "";
+        let laporanSiswa = [];
+        
+        // PENTING: Ganti dengan URL Deployment Apps Script Anda yang baru
+        const URL_GAS = "https://script.google.com/macros/s/AKfycbw7M104Jk9qdp0mqd6rD1B83wsmY5q2lhpl7H6Clt0eSj0xGvNGvS-Aouo6QWMuqRRg-w/exec";
+
+        // Tampilkan Tanggal Hari Ini
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('id-ID', { 
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+        });
+
+        function navigateTo(view) {
+            ['login', 'siswa', 'guru', 'success'].forEach(v => {
+                const el = document.getElementById('view-'+v);
+                if(el) el.classList.add('hidden');
+            });
+            document.getElementById('view-'+view).classList.remove('hidden');
+            document.getElementById('btn-logout').classList.toggle('hidden', view === 'login');
+            
+            if(view === 'siswa') {
+                document.getElementById('form-piket').reset();
+                resetPreview();
+            }
+            
+            if(view === 'guru') renderTable();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetPreview() {
+            base64ImageString = "";
+            document.getElementById('foto-preview').classList.add('hidden');
+            document.getElementById('foto-placeholder').classList.remove('hidden');
+            document.getElementById('btn-change-photo').classList.add('hidden');
+            document.getElementById('foto-placeholder').innerHTML = `
+                <div class="bg-white w-12 h-12 rounded-full shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                    <i class="ph ph-cloud-arrow-up text-2xl text-primary"></i>
+                </div>
+                <p class="text-sm font-medium text-slate-600">Ketuk untuk pilih foto</p>
+                <p class="text-xs text-slate-400">Pastikan area kelas terlihat jelas</p>
+            `;
+        }
+
+        function previewFoto(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            
+            document.getElementById('foto-placeholder').innerHTML = '<i class="ph ph-circle-notch animate-spin text-3xl text-primary mx-auto"></i>';
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                base64ImageString = event.target.result;
+                const img = document.getElementById('foto-preview');
+                img.src = base64ImageString;
+                img.classList.remove('hidden');
+                document.getElementById('foto-placeholder').classList.add('hidden');
+                document.getElementById('btn-change-photo').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function submitLaporan(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit');
+            btn.disabled = true;
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = `<i class="ph ph-circle-notch animate-spin"></i> Memproses...`;
+
+            const payload = {
+                nama: document.getElementById('input-nama').value,
+                keterangan: document.getElementById('input-keterangan').value,
+                foto: base64ImageString,
+                waktu: new Date().toLocaleString('id-ID')
+            };
+
+            try {
+                await fetch(URL_GAS, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify(payload)
+                });
+                
+                laporanSiswa.unshift(payload);
+                navigateTo('success');
+            } catch (err) {
+                console.error(err);
+                alert("Gagal mengirim data. Cek koneksi internetmu.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+            }
+        }
+
+        function renderTable() {
+            const body = document.getElementById('table-body');
+            const empty = document.getElementById('empty-state');
+            
+            if(laporanSiswa.length === 0) {
+                empty.classList.remove('hidden');
+                body.innerHTML = '';
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            body.innerHTML = laporanSiswa.map(l => `
+                <tr class="group hover:bg-slate-50/50 transition-all">
+                    <td class="p-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center font-bold text-primary">
+                                ${l.nama.charAt(0)}
+                            </div>
+                            <span class="font-semibold text-slate-800">${l.nama}</span>
+                        </div>
+                    </td>
+                    <td class="p-6">
+                        <p class="text-sm text-slate-600 max-w-xs truncate">${l.keterangan || '<span class="text-slate-300 italic">Tanpa keterangan</span>'}</p>
+                    </td>
+                    <td class="p-6">
+                        <div class="flex flex-col">
+                            <span class="text-sm font-medium text-slate-700">${l.waktu.split(',')[0]}</span>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">${l.waktu.split(',')[1] || ''}</span>
+                        </div>
+                    </td>
+                    <td class="p-6 text-center">
+                        <div class="relative inline-block group/img">
+                            <img src="${l.foto}" class="h-14 w-14 object-cover rounded-xl border-2 border-white shadow-sm ring-1 ring-slate-100 cursor-pointer" 
+                                 onclick="window.open('${l.foto}')">
+                            <div class="absolute inset-0 bg-slate-900/40 rounded-xl opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity pointer-events-none">
+                                <i class="ph ph-magnifying-glass-plus text-white"></i>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
